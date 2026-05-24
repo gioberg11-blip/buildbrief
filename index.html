@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildBrief — Weekly Client Update</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1c1a;
+    --paper: #f6f3ee;
+    --warm: #c9a96e;
+    --warm-light: #ecdfc8;
+    --warm-dark: #9c7d48;
+    --muted: #7a7060;
+    --rule: #ddd8cf;
+    --white: #ffffff;
+    --green: #3d7a55;
+    --red: #993333;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+  header { background: var(--ink); padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 21px; color: var(--warm-light); }
+  .logo em { color: var(--warm); font-style: normal; }
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .page { max-width: 680px; margin: 0 auto; padding: 36px 20px 100px; }
+  .section-label { font-size: 10.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--warm-dark); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--warm-light); display: flex; align-items: center; gap: 8px; }
+  .section-label::before { content: ''; width: 3px; height: 14px; background: var(--warm); border-radius: 2px; display: inline-block; }
+  .section { margin-bottom: 32px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], textarea, select { width: 100%; background: var(--white); border: 1px solid var(--rule); border-radius: 3px; padding: 10px 13px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); transition: border-color 0.18s, box-shadow 0.18s; appearance: none; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--warm); box-shadow: 0 0 0 3px rgba(201,169,110,0.15); }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.65; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7060' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; cursor: pointer; }
+  .toggle-group { display: flex; gap: 10px; }
+  .toggle-opt { flex: 1; border: 1px solid var(--rule); border-radius: 3px; padding: 9px 14px; text-align: center; font-size: 13px; cursor: pointer; background: var(--white); color: var(--muted); transition: all 0.15s; user-select: none; }
+  .toggle-opt.active { background: var(--warm-light); border-color: var(--warm); color: var(--ink); font-weight: 500; }
+  .tone-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tone-pill { padding: 7px 15px; border: 1px solid var(--rule); border-radius: 20px; font-size: 12.5px; cursor: pointer; background: var(--white); color: var(--muted); user-select: none; transition: all 0.15s; }
+  .tone-pill.active { background: var(--ink); border-color: var(--ink); color: var(--warm-light); font-weight: 500; }
+  .generate-btn { width: 100%; padding: 16px; background: var(--warm); color: var(--ink); border: none; border-radius: 3px; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.1s; letter-spacing: 0.2px; margin-top: 8px; }
+  .generate-btn:hover { background: var(--warm-dark); color: var(--white); }
+  .generate-btn:disabled { background: #ccc; color: #888; cursor: not-allowed; }
+  .error-bar { background: #fdf0f0; border: 1px solid #e0b0b0; color: var(--red); padding: 11px 16px; border-radius: 3px; font-size: 13px; margin-top: 12px; display: none; }
+  .error-bar.on { display: block; }
+  .output-wrap { margin-top: 36px; display: none; }
+  .output-wrap.on { display: block; }
+  .output-card { background: var(--white); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .output-header { background: var(--green); color: var(--white); padding: 13px 20px; font-size: 12px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+  .loading-area { padding: 48px; text-align: center; color: var(--muted); font-size: 14px; }
+  .spinner { width: 30px; height: 30px; border: 2px solid var(--rule); border-top-color: var(--warm); border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .subject-row { background: #f9f7f3; border-bottom: 1px solid var(--rule); padding: 12px 22px; font-size: 13px; display: flex; gap: 8px; align-items: baseline; }
+  .subject-row .lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
+  #subjectText { font-weight: 500; color: var(--ink); }
+  .email-body { padding: 26px 28px; font-size: 14.5px; line-height: 1.8; white-space: pre-wrap; min-height: 140px; }
+  .edit-note { font-size: 11px; color: var(--muted); padding: 0 22px 10px; font-style: italic; }
+  .output-actions { border-top: 1px solid var(--rule); padding: 14px 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #fafaf8; }
+  .abtn { padding: 9px 18px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; border-radius: 3px; cursor: pointer; transition: all 0.15s; border: none; }
+  .abtn.gold { background: var(--warm); color: var(--ink); }
+  .abtn.gold:hover { background: var(--warm-dark); color: var(--white); }
+  .abtn.dark { background: var(--ink); color: var(--warm-light); }
+  .abtn.dark:hover { background: #333; }
+  .abtn.ghost { background: transparent; border: 1px solid var(--rule); color: var(--muted); }
+  .abtn.ghost:hover { border-color: var(--muted); color: var(--ink); }
+  .abtn.green { background: var(--green); color: var(--white); }
+  .abtn.green:hover { background: #2e5e40; }
+  #copyConfirm { font-size: 12px; color: var(--green); display: none; }
+  .divider { border: none; border-top: 1px solid var(--rule); margin: 32px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Build<em>Brief</em></div>
+    <div class="logo-sub">Weekly Client Update</div>
+  </div>
+</header>
+<div class="page">
+  <div class="section">
+    <div class="section-label">Project Info</div>
+    <div class="row">
+      <div class="field"><label>Client Name</label><input type="text" id="clientName" placeholder="e.g. The Henderson Family"></div>
+      <div class="field"><label>Week Ending</label><input type="text" id="weekEnding"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Project / Address</label><input type="text" id="projectName" placeholder="e.g. 142 Maple St – Kitchen Remodel"></div>
+      <div class="field"><label>Project Manager</label><input type="text" id="pmName" placeholder="e.g. Mike Torres"></div>
+    </div>
+    <div class="field"><label>Company Name</label><input type="text" id="companyName" placeholder="e.g. Summit Builders"></div>
+  </div>
+  <hr class="divider">
+  <div class="section">
+    <div class="section-label">This Week's Work</div>
+    <div class="field">
+      <label>Work Completed This Week</label>
+      <textarea id="workCompleted" placeholder="Summarize what was accomplished. Copy key notes from your Buildertrend daily logs — crews on site, tasks finished, materials delivered, inspections passed, etc. Raw notes are fine." style="min-height:140px;"></textarea>
+    </div>
+    <div class="field">
+      <label>Overall Progress</label>
+      <select id="progress">
+        <option value="on track">On track</option>
+        <option value="ahead of schedule">Ahead of schedule</option>
+        <option value="slight delay">Slight delay</option>
+        <option value="significant delay">Significant delay</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Issues, Delays, or Surprises <span style="font-weight:300;text-transform:none;">(leave blank if none)</span></label>
+      <textarea id="issues" placeholder="Any problems encountered, weather delays, supply issues, or change orders to mention..." style="min-height:75px;"></textarea>
+    </div>
+    <div class="field">
+      <label>Photos Posted to Buildertrend?</label>
+      <div class="toggle-group" id="photoToggle">
+        <div class="toggle-opt active" data-val="yes">✓ Yes, photos posted</div>
+        <div class="toggle-opt" data-val="no">No photos this week</div>
+      </div>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="section">
+    <div class="section-label">Looking Ahead</div>
+    <div class="field">
+      <label>What's Planned for Next Week?</label>
+      <textarea id="nextWeek" placeholder="Key upcoming tasks, deliveries, inspections, milestones, or anything the client should know about..." style="min-height:85px;"></textarea>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="section">
+    <div class="section-label">Email Tone</div>
+    <div class="tone-group" id="tonePills">
+      <div class="tone-pill active" data-tone="professional and warm">Professional & Warm</div>
+      <div class="tone-pill" data-tone="friendly and casual">Friendly & Casual</div>
+      <div class="tone-pill" data-tone="formal and detailed">Formal & Detailed</div>
+      <div class="tone-pill" data-tone="concise and direct">Concise & Direct</div>
+    </div>
+  </div>
+  <div class="error-bar" id="errorBar"></div>
+  <button class="generate-btn" id="generateBtn" onclick="generate()">Generate Client Email →</button>
+  <div class="output-wrap" id="outputWrap">
+    <div class="output-card">
+      <div class="output-header">✓ Your Client Email — tap the body to edit before sending</div>
+      <div class="loading-area" id="loadingArea"><div class="spinner"></div>Drafting your update…</div>
+      <div id="emailOut" style="display:none;">
+        <div class="subject-row"><span class="lbl">Subject</span><span id="subjectText"></span></div>
+        <div class="edit-note">Tap below to edit before sending</div>
+        <div class="email-body" id="emailBody" contenteditable="true"></div>
+        <div class="output-actions">
+          <button class="abtn green" onclick="sendForReview()">📨 Send for Review</button>
+          <button class="abtn dark" onclick="generate()">↺ Regenerate</button>
+          <button class="abtn ghost" onclick="copyEmail()">Copy</button>
+          <span id="copyConfirm">✓ Copied!</span>
+          <span id="reviewConfirm" style="display:none;font-size:12px;color:var(--green);">✓ Draft sent to Brian!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let tone = 'professional and warm';
+  let photoVal = 'yes';
+
+  (function(){
+    const d = new Date();
+    const day = d.getDay();
+    d.setDate(d.getDate() + (day === 6 ? -1 : day === 0 ? 5 : 5 - day));
+    document.getElementById('weekEnding').value = d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  })();
+
+  document.getElementById('tonePills').addEventListener('click', e => {
+    const p = e.target.closest('.tone-pill');
+    if (!p) return;
+    document.querySelectorAll('.tone-pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    tone = p.dataset.tone;
+  });
+
+  document.getElementById('photoToggle').addEventListener('click', e => {
+    const opt = e.target.closest('.toggle-opt');
+    if (!opt) return;
+    document.querySelectorAll('.toggle-opt').forEach(x => x.classList.remove('active'));
+    opt.classList.add('active');
+    photoVal = opt.dataset.val;
+  });
+
+  async function generate() {
+    const client   = document.getElementById('clientName').value.trim();
+    const week     = document.getElementById('weekEnding').value.trim();
+    const project  = document.getElementById('projectName').value.trim();
+    const pm       = document.getElementById('pmName').value.trim();
+    const company  = document.getElementById('companyName').value.trim();
+    const work     = document.getElementById('workCompleted').value.trim();
+    const progress = document.getElementById('progress').value;
+    const issues   = document.getElementById('issues').value.trim();
+    const nextWeek = document.getElementById('nextWeek').value.trim();
+    const errBar   = document.getElementById('errorBar');
+
+    if (!work) {
+      errBar.textContent = 'Please fill in the work completed this week before generating.';
+      errBar.classList.add('on');
+      document.getElementById('workCompleted').focus();
+      return;
+    }
+    errBar.classList.remove('on');
+
+    const btn = document.getElementById('generateBtn');
+    const outputWrap = document.getElementById('outputWrap');
+    const loadingArea = document.getElementById('loadingArea');
+    const emailOut = document.getElementById('emailOut');
+
+    btn.disabled = true;
+    outputWrap.classList.add('on');
+    loadingArea.style.display = 'block';
+    emailOut.style.display = 'none';
+    outputWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const prompt = `You are a professional construction project manager writing a weekly update email to a homeowner client.
+
+Project details:
+- Client: ${client || 'Valued Client'}
+- Project: ${project || 'the project'}
+- Week ending: ${week}
+- Project Manager: ${pm || 'Your Project Manager'}
+- Company: ${company || 'Our Team'}
+- Desired tone: ${tone}
+- Schedule status: ${progress}
+
+Work completed this week (raw PM notes from daily logs):
+${work}
+
+${issues ? 'Issues or delays this week:\n' + issues : 'No issues or delays this week.'}
+
+Photos posted to client Buildertrend portal: ${photoVal === 'yes' ? 'Yes' : 'No'}
+
+Planned work for next week:
+${nextWeek || 'Continuing current phase of work.'}
+
+Instructions:
+- Write a polished, friendly weekly update email the homeowner will enjoy reading
+- Translate technical construction terms into plain language
+- Lead with a positive tone and highlight progress
+- If there were issues, mention them briefly and constructively
+- ${photoVal === 'yes' ? 'Mention photos are available in their Buildertrend portal' : ''}
+- Include a short next week section
+- Close warmly and invite questions
+- Sign off from ${pm || 'the project manager'} at ${company || 'the company'}
+- Write in natural paragraphs, no bullet points
+- Aim for 200-300 words
+
+First line: SUBJECT: [subject line]
+Blank line.
+Then email body only.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.type + ': ' + data.error.message);
+      const text = (data.content || []).map(b => b.text || '').join('');
+      if (!text) throw new Error('Empty response — please try again.');
+
+      const subMatch = text.match(/^SUBJECT:\s*(.+)/m);
+      const subject = subMatch ? subMatch[1].trim() : 'Weekly Project Update — ' + week;
+      const body = text.replace(/^SUBJECT:\s*.+\n*/m, '').trim();
+
+      document.getElementById('subjectText').textContent = subject;
+      document.getElementById('emailBody').textContent = body;
+      loadingArea.style.display = 'none';
+      emailOut.style.display = 'block';
+
+    } catch(err) {
+      loadingArea.style.display = 'none';
+      emailOut.style.display = 'none';
+      errBar.textContent = 'Error: ' + (err.message || 'Something went wrong. Please try again.');
+      errBar.classList.add('on');
+      errBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    btn.disabled = false;
+  }
+
+  function sendForReview() {
+    const subject = document.getElementById('subjectText').textContent;
+    const body = document.getElementById('emailBody').textContent;
+    const client = document.getElementById('clientName').value.trim() || 'the client';
+    const project = document.getElementById('projectName').value.trim() || 'the project';
+    const week = document.getElementById('weekEnding').value.trim();
+    const s = encodeURIComponent('[Review Needed] ' + subject);
+    const b = encodeURIComponent('Hi Brian,\n\nThis client email is ready for your review before sending to ' + client + ' (' + project + ').\n\nReview, edit if needed, then forward to the client.\n\n--------------------------------------------------\n\nSUBJECT: ' + subject + '\n\n' + body + '\n\n--------------------------------------------------\n\nGenerated by BuildBrief — Week ending ' + week);
+    window.location.href = 'mailto:brian@evergreenhomesohio.com?subject=' + s + '&body=' + b;
+    const c = document.getElementById('reviewConfirm');
+    c.style.display = 'inline';
+    setTimeout(() => c.style.display = 'none', 3000);
+  }
+
+  function copyEmail() {
+    const subject = document.getElementById('subjectText').textContent;
+    const body = document.getElementById('emailBody').textContent;
+    navigator.clipboard.writeText('Subject: ' + subject + '\n\n' + body).then(() => {
+      const c = document.getElementById('copyConfirm');
+      c.style.display = 'inline';
+      setTimeout(() => c.style.display = 'none', 2500);
+    });
+  }
+</script>
+</body>
+</html>
